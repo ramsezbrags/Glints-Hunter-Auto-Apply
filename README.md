@@ -6,7 +6,7 @@
 ![platform](https://img.shields.io/badge/platform-Windows%20x64-C28A38)
 ![node](https://img.shields.io/badge/node-%3E%3D18.17-4A6B53)
 
-Fast, lightweight job-application automation for Glints on Windows. Talks directly to Glints' mobile REST and GraphQL APIs over HTTP without Puppeteer, Playwright, or browser overheadavailable as a **Warm Vanilla Desktop App (\.exe\)** or **Windows PowerShell CLI**.
+Fast, lightweight job-application automation for Glints on Windows. Talks directly to Glints' mobile REST and GraphQL APIs over HTTP without Puppeteer, Playwright, or browser overheadavailable as a **Warm Vanilla Desktop App (`.exe`)** or **Windows PowerShell CLI**.
 
 > Report bugs or request features at [GitHub Issues](https://github.com/ramsezbrags/Glints-Hunter-Auto-Apply/issues).  
 > Build by [Riyamasey1905](https://github.com/ramsezbrags) | Based on upstream work by [ReverserID](https://github.com/ReverserID/Glints-Bot-Apply).
@@ -36,15 +36,15 @@ Fast, lightweight job-application automation for Glints on Windows. Talks direct
 
 ## Choose Your Installation Option
 
-### Option 1: Download Desktop App (\.exe\)  Windows x64
+### Option 1: Download Desktop App (`.exe`)  Windows x64
 
 | Package / Format | Description | Download |
 | :--- | :--- | :--- |
-| **Portable (\.exe\)** | **Recommended.** Single executable; double-click to run immediately without installation. | [Download Latest Release](https://github.com/ramsezbrags/Glints-Hunter-Auto-Apply/releases/latest) |
-| **Installer (\Setup .exe\)** | Per-user NSIS setup wizard with Start Menu and Desktop shortcuts. | [Download Latest Release](https://github.com/ramsezbrags/Glints-Hunter-Auto-Apply/releases/latest) |
+| **Portable (`.exe`)** | **Recommended.** Single executable; double-click to run immediately without installation. | [Download Latest Release](https://github.com/ramsezbrags/Glints-Hunter-Auto-Apply/releases/latest) |
+| **Installer (`Setup .exe`)** | Per-user NSIS setup wizard with Start Menu and Desktop shortcuts. | [Download Latest Release](https://github.com/ramsezbrags/Glints-Hunter-Auto-Apply/releases/latest) |
 
 > [!TIP]
-> **Local-only data storage:** Portable runs save settings, session tokens, and history inside \Glints-Hunter-Auto-Apply_Data/\ next to the \.exe\ (falling back to \%APPDATA%\ if read-only). Credentials stay on your machine and are sent only to Glints API endpoints.
+> **Local-only data storage:** Portable runs save settings, session tokens, and history inside `Glints-Hunter-Auto-Apply_Data/` next to the `.exe` (falling back to `%APPDATA%` if read-only). Credentials stay on your machine and are sent only to Glints API endpoints.
 
 ---
 
@@ -82,15 +82,15 @@ npm run gui
 
 | Command | Description |
 | :--- | :--- |
-| \me\ | Verify login and print your current Glints candidate profile. |
-| \eed\ | Preview jobs from your For-You feed (\-p <page>\, \-s <size>\). |
-| \keywords\ | Preview include-keywords derived from your profile experience and skills. |
-| \pply\ | Run a single scan-and-apply pass with the terminal UI (\--dry-run\, \--apply-all\, \--no-tui\). |
-| \uto\ | Continuous 24/7 loop with cooldowns, midnight daily-cap resume, and error backoff. |
-| \cron\ | Run on a cron schedule defined in \config.json\ (\--once\ for a single tick). |
-| \history\ | List recent local applications and remaining daily quota (\-n <limit>\). |
-| \eset-day\ | Clear today's local application entries to reset the local daily counter. |
-| \config\ | Print the resolved runtime configuration. |
+| `me` | Verify login and print your current Glints candidate profile. |
+| `feed` | Preview jobs from your For-You feed (`-p <page>`, `-s <size>`). |
+| `keywords` | Preview include-keywords derived from your profile experience and skills. |
+| `apply` | Run a single scan-and-apply pass with the terminal UI (`--dry-run`, `--apply-all`, `--no-tui`). |
+| `auto` | Continuous 24/7 loop with cooldowns, midnight daily-cap resume, and error backoff. |
+| `cron` | Run on a cron schedule defined in `config.json` (`--once` for a single tick). |
+| `history` | List recent local applications and remaining daily quota (`-n <limit>`). |
+| `reset-day` | Clear today's local application entries to reset the local daily counter. |
+| `config` | Print the resolved runtime configuration. |
 
 ---
 
@@ -98,9 +98,9 @@ npm run gui
 
 * **Upload a CV first:** Your Glints account must already have a resume uploaded on Glints before applying.
 * **Dry-Run default:** The desktop app starts with **Simulation Mode (Dry-Run)** enabled so no real applications are sent until you toggle it off.
-* **\429 Too Many Requests\:** The engine caches active OAuth tokens and device IDs locally and respects \Retry-After\ cooldowns automatically. If your IP is temporarily rate-limited on login, paste your bearer token in **Manual Access Token** under **Glints Account**.
-* **\401 Unauthorized\:** Re-enter your email and password under **Glints Account** and click **Save & Connect**, or delete \.glints/session.json\ in CLI mode to force a fresh login.
-* **Windows SmartScreen:** Release binaries are unsigned. Click **More info -> Run anyway**, or verify file integrity against \SHA256SUMS.txt\ on the release page:
+* **\429 Too Many Requests\:** The engine caches active OAuth tokens and device IDs locally and respects `Retry-After` cooldowns automatically. If your IP is temporarily rate-limited on login, paste your bearer token in **Manual Access Token** under **Glints Account**.
+* **\401 Unauthorized\:** Re-enter your email and password under **Glints Account** and click **Save & Connect**, or delete \`.glints/session.json` in CLI mode to force a fresh login.
+* **Windows SmartScreen:** Release binaries are unsigned. Click **More info -> Run anyway**, or verify file integrity against `SHA256SUMS.txt` on the release page:
   powershell
   Get-FileHash .\Glints-Hunter-Auto-Apply-Portable-Windows-x64.exe -Algorithm SHA256
   
