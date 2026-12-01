@@ -68,6 +68,13 @@ chmod +x scripts/install.sh
 ./scripts/install.sh system   # System-wide .deb or .rpm (prompts for sudo)
 ```
 
+### GitHub Packages (CLI)
+
+```bash
+npm i -g @ramsezbrags/glints-hunter-auto-apply --registry=https://npm.pkg.github.com
+glints me
+```
+
 ### Run from Source
 
 ```bash

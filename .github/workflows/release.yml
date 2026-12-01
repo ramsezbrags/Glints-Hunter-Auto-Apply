@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  packages: write
 
 jobs:
   build-windows:
@@ -35,6 +36,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: windows-artifacts
+          if-no-files-found: error
           path: |
             release/Glints-Hunter-Auto-Apply-Portable-Windows-x64.exe
             release/Glints-Hunter-Auto-Apply-Setup-Windows-x64.exe
@@ -67,6 +69,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: linux-artifacts
+          if-no-files-found: error
           path: |
             release/Glints-Hunter-Auto-Apply-Linux-x64.AppImage
             release/Glints-Hunter-Auto-Apply-Linux-x64.deb
@@ -102,3 +105,40 @@ jobs:
           fail_on_unmatched_files: true
           generate_release_notes: true
           files: artifacts/*
+
+  publish-package:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-windows, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js for GitHub Packages
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@ramsezbrags'
+          cache: npm
+
+      - name: Install dependencies and build CLI
+        run: |
+          npm ci
+          npm run build
+
+      - name: Scope package for GitHub Packages
+        run: |
+          node -e "
+            const fs = require('fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            pkg.name = '@ramsezbrags/glints-hunter-auto-apply';
+            delete pkg.private;
+            pkg.files = ['dist/**/*', 'README.md'];
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+          "
+
+      - name: Publish to GitHub Packages
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
