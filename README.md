@@ -13,15 +13,24 @@ Fast, lightweight job-application automation for Glints on Windows. Talks direct
 
 ---
 
-## App Preview (Warm Vanilla Desktop GUI)
+## App Preview & Live Demo
+
+### Video Walkthrough (Auto-Apply & Filters)
+<video src="https://raw.githubusercontent.com/ramsezbrags/Glints-Hunter-Auto-Apply/main/assets/demo-glints-hunter-github.mp4" controls width="100%"></video>
+
+### Desktop GUI & Real-Time Glints Sync
 
 | Dashboard (Live Scan & Auto-Apply) | Glints Account & Session Status |
 | :---: | :---: |
 | ![Dashboard](assets/dashboard.jpg) | ![Glints Account](assets/account.jpg) |
 
-| Job Filters, Salary & Rate-Limit Controls |
+| Job Filters & Rate-Limit Controls | Synced Applications on Glints (Web) |
+| :---: | :---: |
+| ![Filters and Limits](assets/filters.jpg) | ![Glints Sync Web](assets/sync.jpg) |
+
+| Real-Time Recruiter Chat Sync (Mobile) |
 | :---: |
-| ![Filters and Limits](assets/filters.jpg) |
+| <img src="assets/sync_mobile.jpg" alt="Glints Sync Mobile" width="360"> |
 
 ---
 
