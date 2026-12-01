@@ -16,7 +16,7 @@ Fast, lightweight job-application automation for Glints on Windows. Talks direct
 ## App Preview & Live Demo
 
 ### Video Walkthrough (Auto-Apply & Filters)
-<video src="https://raw.githubusercontent.com/ramsezbrags/Glints-Hunter-Auto-Apply/main/assets/demo-glints-hunter-github.mp4" controls width="100%"></video>
+![Glints-Hunter Live Demo](assets/demo.gif)
 
 ### Desktop GUI & Real-Time Glints Sync
 
