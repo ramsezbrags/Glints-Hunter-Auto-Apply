@@ -13,6 +13,18 @@ Fast, lightweight job-application automation for Glints on Windows. Talks direct
 
 ---
 
+## App Preview (Warm Vanilla Desktop GUI)
+
+| Dashboard (Live Scan & Auto-Apply) | Glints Account & Session Status |
+| :---: | :---: |
+| ![Dashboard](assets/dashboard.jpg) | ![Glints Account](assets/account.jpg) |
+
+| Job Filters, Salary & Rate-Limit Controls |
+| :---: |
+| ![Filters and Limits](assets/filters.jpg) |
+
+---
+
 ## Choose Your Installation Option
 
 ### Option 1: Download Desktop App (\.exe\)  Windows x64
