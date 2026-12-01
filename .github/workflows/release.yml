@@ -1,72 +1,43 @@
 name: Release Glints-Hunter-Auto-Apply
-
 on:
   push:
-    tags:
-      - 'v*'
+    tags: ['v*']
   workflow_dispatch:
-
 permissions:
   contents: write
   packages: write
-
 jobs:
   build-windows:
     runs-on: windows-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Build Windows Portable & Setup
-        run: npm run dist:win
-
-      - name: Upload Windows artifacts
-        uses: actions/upload-artifact@v4
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run dist:win
+      - uses: actions/upload-artifact@v4
         with:
           name: windows-artifacts
           if-no-files-found: error
           path: |
             release/Glints-Hunter-Auto-Apply-Portable-Windows-x64.exe
             release/Glints-Hunter-Auto-Apply-Setup-Windows-x64.exe
-
   build-linux:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
-
-      - name: Install Linux packaging tools
-        run: sudo apt-get update && sudo apt-get install -y rpm fakeroot
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Build Linux AppImage, DEB, and RPM
-        run: npm run dist:linux
-
-      - name: Upload Linux artifacts
-        uses: actions/upload-artifact@v4
+      - run: sudo apt-get update && sudo apt-get install -y rpm fakeroot
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run dist:linux
+      - uses: actions/upload-artifact@v4
         with:
           name: linux-artifacts
           if-no-files-found: error
@@ -74,71 +45,38 @@ jobs:
             release/Glints-Hunter-Auto-Apply-Linux-x64.AppImage
             release/Glints-Hunter-Auto-Apply-Linux-x64.deb
             release/Glints-Hunter-Auto-Apply-Linux-x64.rpm
-
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [build-windows, build-linux]
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           path: artifacts
           merge-multiple: true
-
-      - name: Bundle scripts and generate SHA256SUMS
-        run: |
-          cp scripts/glints-hunter.ps1 artifacts/
-          cp scripts/install.sh artifacts/
-          cd artifacts
-          sha256sum * > SHA256SUMS.txt
-
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+      - run: cp scripts/glints-hunter.ps1 scripts/install.sh artifacts/ && cd artifacts && sha256sum * > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
         with:
           name: Glints-Hunter-Auto-Apply ${{ github.ref_name }}
           draft: false
-          prerelease: false
           fail_on_unmatched_files: true
           generate_release_notes: true
           files: artifacts/*
-
   publish-package:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [build-windows, build-linux]
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js for GitHub Packages
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
           registry-url: 'https://npm.pkg.github.com'
           scope: '@ramsezbrags'
           cache: npm
-
-      - name: Install dependencies and build CLI
-        run: |
-          npm ci
-          npm run build
-
-      - name: Scope package for GitHub Packages
-        run: |
-          node -e "
-            const fs = require('fs');
-            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-            pkg.name = '@ramsezbrags/glints-hunter-auto-apply';
-            delete pkg.private;
-            pkg.files = ['dist/**/*', 'README.md'];
-            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
-          "
-
-      - name: Publish to GitHub Packages
-        run: npm publish
+      - run: npm ci && npm run build
+      - run: node -e "const fs=require('fs'),p=JSON.parse(fs.readFileSync('package.json','utf8'));p.name='@ramsezbrags/glints-hunter-auto-apply';delete p.private;p.files=['dist/**/*','README.md'];fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
+      - run: npm publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
