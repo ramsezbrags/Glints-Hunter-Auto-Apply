@@ -886,7 +886,7 @@
 <header>
   <div class="brand-wrap">
     <h1 class="brand-title"><img src="glints.jpg" alt="Glints-Hunter-Auto-Apply" style="width:22px;height:22px;border-radius:6px;object-fit:cover;" />Glints-Hunter</h1>
-    <span class="version-badge">v0.2.0</span>
+    <span class="version-badge">v0.2.1</span>
     <div id="globalConn" class="conn-pill">
       <span class="conn-dot"></span>
       <span id="globalConnText">Not connected</span>
@@ -1144,7 +1144,7 @@
 </main>
 
 <footer class="app-footer">
-  <span>Glints-Hunter-Auto-Apply v0.2.0</span>
+  <span>Glints-Hunter-Auto-Apply v0.2.1</span>
   <span>Build by <strong>Riyamasey1905</strong> · Upstream: ReverserID</span>
 </footer>
 
@@ -1363,8 +1363,8 @@ async function init() {
   currentCfg = st.config;
 
   document.getElementById('accEmail').value = st.email || '';
-  if (st.email && st.hasPassword) {
-    setConnectionUI(true, st.email);
+  if (st.hasValidSession || st.hasToken || (st.email && st.hasPassword)) {
+    setConnectionUI(true, st.email || 'Active Session');
   } else {
     setConnectionUI(false);
   }
@@ -1511,6 +1511,12 @@ async function testLogin() {
       statusEl.textContent = `Connected as ${res.name} (${res.email})`;
       setConnectionUI(true, res.email, res.count);
       showToast('Account connected successfully', 'success');
+    } else if (res.rateLimited && res.hasToken) {
+      statusEl.style.color = 'var(--honey)';
+      statusEl.textContent = `Rate-limited (HTTP 429) on login endpoint. Keeping active local session.`;
+      const curEmail = document.getElementById('accEmail').value.trim() || 'Active Session';
+      setConnectionUI(true, curEmail);
+      showToast('HTTP 429: using existing session', 'error');
     } else {
       statusEl.style.color = 'var(--terra)';
       statusEl.textContent = `Connection failed: ${res.error}`;
@@ -1554,6 +1560,19 @@ async function stopBot() {
 }
 
 window.glintsAPI.onEvent((e) => {
+  if (e.type === 'me' && e.me) {
+    setConnectionUI(true, e.me.email, e.me.applicationsCount);
+    document.getElementById('infoTested').textContent = new Date().toLocaleTimeString();
+    if (!document.getElementById('accEmail').value && e.me.email) {
+      document.getElementById('accEmail').value = e.me.email;
+    }
+    return;
+  }
+  if ((e.type === 'page' || e.type === 'applied') && !document.getElementById('globalConn').classList.contains('connected')) {
+    const curEmail = document.getElementById('accEmail').value.trim() || 'Active Session';
+    setConnectionUI(true, curEmail);
+    document.getElementById('infoTested').textContent = new Date().toLocaleTimeString();
+  }
   if (e.type === 'candidate') { stats.scanned++; rowsMap.set(e.job.id, { job: e.job, state: 'scanning', note: 'Scanning...' }); }
   else if (e.type === 'skipped') { stats.skipped++; rowsMap.set(e.job.id, { job: e.job, state: 'skipped', note: e.reason }); }
   else if (e.type === 'applying') { rowsMap.set(e.job.id, { job: e.job, state: 'applying', note: 'Submitting...' }); }
