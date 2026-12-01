@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Glints-Hunter-Auto-Apply</title>
+<link rel="icon" type="image/jpeg" href="glints.jpg" />
+<style>
+  :root {
+    --bg: #FAF6F0;
+    --bg-subtle: #F3ECE1;
+    --card: #FFFFFF;
+    --border: #E6DDD0;
+    --border-strong: #D4C5B0;
+    --text: #3A312A;
+    --muted: #7C6F63;
+    --accent: #A67B5B;
+    --accent-hover: #91684A;
+    --accent-soft: #F4EBE3;
+    --sage: #4A6B53;
+    --sage-hover: #3D5945;
+    --sage-soft: #EAF1EC;
+    --terra: #B84A39;
+    --terra-hover: #9E3D2E;
+    --terra-soft: #F9EAE7;
+    --honey: #C28A38;
+    --honey-soft: #FBF4E7;
+    --blue: #4E728E;
+    --blue-soft: #EBF1F6;
+    --shadow-sm: 0 1px 3px rgba(58, 49, 42, 0.05);
+    --shadow-md: 0 4px 14px rgba(58, 49, 42, 0.08);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  /* HEADER */
+  header {
+    height: 62px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 24px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    z-index: 20;
+  }
+
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .version-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+
+  .conn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    transition: all 0.2s ease;
+  }
+
+  .conn-pill.connected {
+    background: var(--sage-soft);
+    border-color: #C7DACB;
+    color: var(--sage);
+  }
+
+  .conn-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  .conn-pill.connected .conn-dot {
+    background: var(--sage);
+    box-shadow: 0 0 0 2px rgba(74, 107, 83, 0.2);
+  }
+
+  nav {
+    display: flex;
+    gap: 6px;
+  }
+
+  nav button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+
+  nav button:hover {
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  nav button.active {
+    background: var(--accent);
+    color: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(166, 123, 91, 0.3);
+  }
+
+  nav button svg {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    flex: 1;
+    height: calc(100vh - 90px);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .tab {
+    display: none;
+    height: 100%;
+    width: 100%;
+  }
+
+  .tab.active {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.15s ease;
+  }
+
+  .btn svg {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .btn-sage { background: var(--sage); color: #fff; }
+  .btn-sage:hover { background: var(--sage-hover); }
+
+  .btn-terra { background: var(--terra); color: #fff; }
+  .btn-terra:hover { background: var(--terra-hover); }
+
+  .btn-terra-ghost {
+    background: transparent;
+    color: var(--terra);
+    border-color: #E2BEB8;
+  }
+  .btn-terra-ghost:hover {
+    background: var(--terra-soft);
+    border-color: var(--terra);
+  }
+
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: var(--accent-hover); }
+
+  .btn-outline {
+    background: var(--card);
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+  .btn-outline:hover { background: var(--bg); }
+
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* TOGGLE SWITCH */
+  .switch-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    user-select: none;
+  }
+
+  .switch {
+    position: relative;
+    width: 38px;
+    height: 22px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+  }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: #D9CEBF;
+    border-radius: 999px;
+    transition: 0.2s;
+  }
+
+  .slider::before {
+    content: "";
+    position: absolute;
+    height: 16px;
+    width: 16px;
+    left: 3px;
+    bottom: 3px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    transition: 0.2s;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+  }
+
+  .switch input:checked + .slider { background: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(16px); }
+
+  /* DASHBOARD VIEW */
+  #tab-dash {
+    padding: 16px 24px 18px;
+    gap: 14px;
+    overflow: hidden;
+  }
+
+  .dash-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  .action-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(92px, 1fr));
+    gap: 10px;
+  }
+
+  .kpi-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--muted);
+  }
+
+  .kpi-val {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .kpi-sage { background: var(--sage-soft); border-color: #CFE0D3; }
+  .kpi-sage .kpi-val { color: var(--sage); }
+  .kpi-blue { background: var(--blue-soft); border-color: #CEDCE7; }
+  .kpi-blue .kpi-val { color: var(--blue); }
+  .kpi-honey { background: var(--honey-soft); border-color: #ECDAB8; }
+  .kpi-honey .kpi-val { color: var(--honey); }
+  .kpi-terra { background: var(--terra-soft); border-color: #EBCBC5; }
+  .kpi-terra .kpi-val { color: var(--terra); }
+
+  .table-card {
+    flex: 1;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .table-scroll {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--bg-subtle);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-align: left;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    z-index: 2;
+  }
+
+  tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tbody tr:hover { background: #FCF9F4; }
+
+  .empty-state {
+    flex: 1;
+    min-height: 190px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    color: var(--muted);
+  }
+
+  .empty-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--bg-subtle);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+
+  .empty-state h4 { margin: 0 0 4px; font-size: 15px; color: var(--text); }
+  .empty-state p { margin: 0; font-size: 13px; max-width: 380px; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .b-applied { background: var(--sage-soft); color: var(--sage); }
+  .b-skipped { background: var(--honey-soft); color: var(--honey); }
+  .b-failed { background: var(--terra-soft); color: var(--terra); }
+  .b-applying { background: var(--blue-soft); color: var(--blue); }
+  .b-scanning { background: var(--bg-subtle); color: var(--muted); }
+
+  .log-card {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+
+  .log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .log-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+  }
+
+  #logs {
+    height: 156px;
+    overflow-y: auto;
+    font-family: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.55;
+    background: var(--bg);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .log-line { margin-bottom: 2px; word-break: break-word; }
+  .log-ts { color: var(--muted); margin-right: 8px; }
+  .log-ok { color: var(--sage); font-weight: 600; }
+  .log-err { color: var(--terra); font-weight: 600; }
+  .log-warn { color: var(--honey); font-weight: 600; }
+
+  /* ACCOUNT VIEW */
+  #tab-account {
+    padding: 28px 24px;
+    overflow-y: auto;
+  }
+
+  .account-grid {
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.2fr 0.9fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 820px) {
+    .account-grid { grid-template-columns: 1fr; }
+  }
+
+  .card-title { margin: 0 0 6px; font-size: 17px; font-weight: 700; color: var(--text); }
+  .card-sub { margin: 0 0 18px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .field-hint {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13.5px;
+    font-family: inherit;
+    accent-color: var(--accent);
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--card);
+    box-shadow: 0 0 0 3px rgba(166, 123, 91, 0.16);
+  }
+
+  textarea { min-height: 82px; resize: vertical; line-height: 1.45; }
+  textarea:disabled {
+    opacity: 0.5;
+    background: var(--bg-subtle);
+    cursor: not-allowed;
+  }
+
+  /* CHIP / TAG INPUT */
+  .chip-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    align-content: flex-start;
+    gap: 6px;
+    min-height: 82px;
+    max-height: 150px;
+    overflow-y: auto;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    cursor: text;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+
+  .chip-box:focus-within {
+    border-color: var(--accent);
+    background: var(--card);
+    box-shadow: 0 0 0 3px rgba(166, 123, 91, 0.16);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px 3px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .chip-exc {
+    background: var(--terra-soft);
+    border-color: #E2BEB8;
+    color: var(--terra);
+  }
+
+  .chip button {
+    background: transparent;
+    border: none;
+    color: inherit;
+    opacity: 0.65;
+    cursor: pointer;
+    padding: 0 2px;
+    font-size: 14px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .chip button:hover { opacity: 1; }
+
+  .chip-input {
+    flex: 1;
+    min-width: 120px;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 3px 4px !important;
+    font-size: 13px !important;
+    color: var(--text);
+  }
+
+  .input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-prefix {
+    position: absolute;
+    left: 1px;
+    top: 1px;
+    bottom: 1px;
+    padding: 0 11px;
+    display: flex;
+    align-items: center;
+    background: var(--bg-subtle);
+    border-right: 1px solid var(--border);
+    border-radius: 7px 0 0 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .has-prefix input { padding-left: 56px; }
+
+  .input-suffix {
+    position: absolute;
+    right: 11px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .has-suffix input { padding-right: 34px; }
+
+  .eye-btn {
+    position: absolute;
+    right: 8px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    border-radius: 6px;
+  }
+  .eye-btn:hover { color: var(--text); background: var(--bg-subtle); }
+
+  .info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+  }
+
+  .info-item span:first-child { color: var(--muted); font-weight: 500; }
+  .info-item span:last-child { font-weight: 600; color: var(--text); }
+
+  .security-note {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* SETTINGS VIEW */
+  #tab-settings {
+    display: none;
+    height: 100%;
+    flex-direction: column;
+  }
+
+  #tab-settings.active { display: flex; }
+
+  .settings-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px 28px;
+  }
+
+  .settings-inner {
+    max-width: 1020px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+  @media (max-width: 820px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* PILL TOGGLES */
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .pill-toggle {
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .pill-toggle input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .pill-toggle span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+
+  .pill-toggle:hover span {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .pill-toggle input:checked + span {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .pill-toggle span::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+
+  .pill-toggle input:checked + span::before {
+    background: #FFFFFF;
+  }
+
+  .intro-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .char-count {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* STICKY FOOTER */
+  .sticky-footer {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -2px 10px rgba(58, 49, 42, 0.04);
+    z-index: 10;
+  }
+
+  .unsaved-badge {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--honey);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .unsaved-badge.show { opacity: 1; }
+
+  .app-footer {
+    height: 28px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 24px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .app-footer strong { color: var(--text); font-weight: 600; }
+
+  /* TOAST */
+  #toast {
+    position: fixed;
+    bottom: 22px;
+    right: 24px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    background: var(--text);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 100;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast.success { background: var(--sage); }
+  #toast.error { background: var(--terra); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-wrap">
+    <h1 class="brand-title"><img src="glints.jpg" alt="Glints-Hunter-Auto-Apply" style="width:22px;height:22px;border-radius:6px;object-fit:cover;" />Glints-Hunter</h1>
+    <span class="version-badge">v0.2.0</span>
+    <div id="globalConn" class="conn-pill">
+      <span class="conn-dot"></span>
+      <span id="globalConnText">Not connected</span>
+    </div>
+  </div>
+
+  <nav>
+    <button class="active" onclick="showTab('dash', this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      Dashboard
+    </button>
+    <button onclick="showTab('account', this)">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Glints Account
+    </button>
+    <button onclick="showTab('settings', this)">
+      <svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+      Filters &amp; Limits
+    </button>
+  </nav>
+</header>
+
+<main>
+  <!-- VIEW 1: DASHBOARD -->
+  <section id="tab-dash" class="tab active">
+    <div class="card dash-top">
+      <div class="action-group">
+        <button id="btnStart" class="btn btn-sage" onclick="startBot()">
+          <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>
+          Start Auto-Apply
+        </button>
+        <button id="btnStop" class="btn btn-terra" onclick="stopBot()" disabled>
+          <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/></svg>
+          Stop
+        </button>
+        <label class="switch-wrap" title="Simulates scanning and filtering without submitting any real job applications.">
+          <span class="switch">
+            <input type="checkbox" id="chkDry" checked />
+            <span class="slider"></span>
+          </span>
+          Simulation Mode (Dry-Run)
+        </label>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card"><span class="kpi-label">Scanned</span><span class="kpi-val" id="stScan">0</span></div>
+        <div class="kpi-card kpi-sage"><span class="kpi-label">Applied</span><span class="kpi-val" id="stApp">0</span></div>
+        <div class="kpi-card kpi-blue"><span class="kpi-label">Intros Sent</span><span class="kpi-val" id="stIntro">0</span></div>
+        <div class="kpi-card kpi-honey"><span class="kpi-label">Skipped</span><span class="kpi-val" id="stSkip">0</span></div>
+        <div class="kpi-card kpi-terra"><span class="kpi-label">Failed</span><span class="kpi-val" id="stFail">0</span></div>
+      </div>
+    </div>
+
+    <div class="card table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:110px">Status</th>
+              <th>Position</th>
+              <th>Company</th>
+              <th style="width:110px">Posted</th>
+              <th style="width:115px">Type</th>
+              <th>Notes / Details</th>
+            </tr>
+          </thead>
+          <tbody id="jobRows"></tbody>
+        </table>
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <h4>No activity yet</h4>
+          <p>No application activity yet. Start your first scan to see your results here.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card log-card">
+      <div class="log-header">
+        <span class="log-title">Live Activity Log</span>
+        <button class="btn btn-outline btn-sm" onclick="clearLogs()">Clear Log</button>
+      </div>
+      <div id="logs"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: GLINTS ACCOUNT -->
+  <section id="tab-account" class="tab">
+    <div class="account-grid">
+      <div class="card">
+        <h2 class="card-title">Glints Account Connection</h2>
+        <p class="card-sub">Credentials are stored locally on your device. Switching accounts will automatically clear the previous login session.</p>
+
+        <div class="field">
+          <label for="accEmail">Glints Email</label>
+          <input id="accEmail" type="email" placeholder="name@email.com" />
+        </div>
+
+        <div class="field">
+          <label for="accPass">Glints Password</label>
+          <div class="input-group">
+            <input id="accPass" type="password" placeholder="Enter your password" style="padding-right:38px" />
+            <button type="button" class="eye-btn" onclick="togglePass()" title="Show / Hide Password" aria-label="Show or hide password">
+              <svg id="eyeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="action-group" style="margin-top:18px">
+          <button id="btnSaveAcc" class="btn btn-accent" onclick="saveAccount()">Save &amp; Connect</button>
+          <button id="btnTestAcc" class="btn btn-outline" onclick="testLogin()">Test Connection</button>
+          <button id="btnDisconnect" class="btn btn-terra-ghost" onclick="resetAccount()">Disconnect Account</button>
+        </div>
+        <p id="accStatus" style="margin:14px 0 0; font-size:13px; font-weight:600;"></p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Session Status &amp; Security</h2>
+        <p class="card-sub">Live status of your local Glints session.</p>
+        <div class="info-list">
+          <div class="info-item"><span>Connection State</span><span id="infoState">Not connected</span></div>
+          <div class="info-item"><span>Active Account</span><span id="infoEmail">—</span></div>
+          <div class="info-item"><span>Previous Applications</span><span id="infoApps">—</span></div>
+          <div class="info-item"><span>Last Verified</span><span id="infoTested">Not tested yet</span></div>
+        </div>
+        <div class="security-note">
+          <strong>Local-Only Storage:</strong> Your email, password, and session tokens are saved exclusively in your local AppData directory and are never sent to third-party servers.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: FILTERS & LIMITS -->
+  <section id="tab-settings" class="tab">
+    <div class="settings-scroll">
+      <div class="settings-inner">
+        <div class="card">
+          <h2 class="card-title">Job Filters</h2>
+          <p class="card-sub">Define which roles the bot should target or skip during each scan.</p>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="fIncInput">Include Keywords</label>
+              <div id="fIncBox" class="chip-box" onclick="document.getElementById('fIncInput').focus()">
+                <input id="fIncInput" class="chip-input" type="text" placeholder="Add keyword..." />
+              </div>
+              <div class="field-hint">Separate keywords with commas or press Enter</div>
+            </div>
+            <div class="field">
+              <label for="fExcInput">Exclude Keywords</label>
+              <div id="fExcBox" class="chip-box" onclick="document.getElementById('fExcInput').focus()">
+                <input id="fExcInput" class="chip-input" type="text" placeholder="Add excluded keyword..." />
+              </div>
+              <div class="field-hint">Separate keywords with commas or press Enter</div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="fSal">Minimum Salary (IDR)</label>
+              <div class="input-group has-prefix">
+                <span class="input-prefix">Rp</span>
+                <input id="fSal" type="text" inputmode="numeric" placeholder="5,000,000" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="fExpMin">Min Experience (Years)</label>
+              <input id="fExpMin" type="number" min="0" max="30" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="fExpMax">Max Experience (Years)</label>
+              <input id="fExpMax" type="number" min="0" max="50" placeholder="No limit" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Job Type</label>
+            <div class="pill-group">
+              <label class="pill-toggle"><input type="checkbox" class="jt" value="FULL_TIME" /><span>Full-time</span></label>
+              <label class="pill-toggle"><input type="checkbox" class="jt" value="CONTRACT" /><span>Contract</span></label>
+              <label class="pill-toggle"><input type="checkbox" class="jt" value="PART_TIME" /><span>Part-time</span></label>
+              <label class="pill-toggle"><input type="checkbox" class="jt" value="FREELANCE" /><span>Freelance</span></label>
+              <label class="pill-toggle"><input type="checkbox" class="jt" value="INTERNSHIP" /><span>Internship</span></label>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:0">
+            <label>Work Arrangement</label>
+            <div class="pill-group">
+              <label class="pill-toggle"><input type="checkbox" class="wa" value="ONSITE" /><span>On-site</span></label>
+              <label class="pill-toggle"><input type="checkbox" class="wa" value="HYBRID" /><span>Hybrid</span></label>
+              <label class="pill-toggle"><input type="checkbox" class="wa" value="REMOTE" /><span>Remote</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Limits, Delays &amp; Auto-Intro</h2>
+          <p class="card-sub">Control pacing to stay within platform rate limits and customize your greeting.</p>
+
+          <div class="grid-4">
+            <div class="field">
+              <label for="lRun">Max Applications / Run</label>
+              <input id="lRun" type="number" min="1" />
+            </div>
+            <div class="field">
+              <label for="lDay">Max Applications / Day</label>
+              <input id="lDay" type="number" min="1" />
+            </div>
+            <div class="field">
+              <label for="lMinD">Min Delay (sec)</label>
+              <div class="input-group has-suffix">
+                <input id="lMinD" type="number" min="1" />
+                <span class="input-suffix">s</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="lMaxD">Max Delay (sec)</label>
+              <div class="input-group has-suffix">
+                <input id="lMaxD" type="number" min="1" />
+                <span class="input-suffix">s</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:0; margin-top:6px">
+            <div class="intro-header">
+              <label class="switch-wrap">
+                <span class="switch">
+                  <input type="checkbox" id="iEnabled" onchange="syncIntroState()" />
+                  <span class="slider"></span>
+                </span>
+                Send Automatic Intro Message After Applying
+              </label>
+              <span id="introCharCount" class="char-count">0 chars</span>
+            </div>
+            <textarea id="iMsg" placeholder="Write an optional introduction message to send after applying..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sticky-footer">
+      <span id="unsavedBadge" class="unsaved-badge">● Unsaved changes</span>
+      <div class="action-group">
+        <button class="btn btn-outline" onclick="resetConfig()">Reset to Defaults</button>
+        <button class="btn btn-sage" onclick="saveConfig()">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        Save All Settings
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="app-footer">
+  <span>Glints-Hunter-Auto-Apply v0.2.0</span>
+  <span>Build by <strong>Riyamasey1905</strong> · Upstream: ReverserID</span>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+let currentCfg = null;
+const rowsMap = new Map();
+let stats = { scanned: 0, applied: 0, intros: 0, skipped: 0, failed: 0 };
+
+const chipState = { inc: [], exc: [] };
+
+
+const EYE_OPEN_SVG = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+const EYE_CLOSED_SVG = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.className = '', 2800);
+}
+
+function formatNumber(n) {
+  const num = Number(String(n).replace(/[^\d]/g, '')) || 0;
+  return num.toLocaleString('en-US');
+}
+
+function parseFormattedNumber(s) {
+  return Number(String(s).replace(/[^\d]/g, '')) || 0;
+}
+
+function postedAgo(iso) {
+  if (!iso) return '—';
+  const ms = Date.now() - Date.parse(iso);
+  if (isNaN(ms) || ms < 60000) return 'Just now';
+  const m = Math.floor(ms / 60000);
+  if (m < 60) return m + 'm ago';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + 'h ago';
+  return Math.floor(h / 24) + 'd ago';
+}
+
+function setConnectionUI(connected, email = '', appsCount = null) {
+  const pill = document.getElementById('globalConn');
+  const pillText = document.getElementById('globalConnText');
+  const btnDisc = document.getElementById('btnDisconnect');
+
+  if (connected && email) {
+    pill.classList.add('connected');
+    pillText.textContent = `Connected: ${email}`;
+    document.getElementById('infoState').textContent = 'Connected';
+    document.getElementById('infoState').style.color = 'var(--sage)';
+    document.getElementById('infoEmail').textContent = email;
+    if (appsCount !== null) document.getElementById('infoApps').textContent = appsCount;
+    btnDisc.className = 'btn btn-terra';
+  } else {
+    pill.classList.remove('connected');
+    pillText.textContent = 'Not connected';
+    document.getElementById('infoState').textContent = 'Not connected';
+    document.getElementById('infoState').style.color = 'var(--muted)';
+    document.getElementById('infoEmail').textContent = email || '—';
+    document.getElementById('infoApps').textContent = '—';
+    btnDisc.className = 'btn btn-terra-ghost';
+  }
+}
+
+function addLog(msg, kind = '') {
+  const el = document.getElementById('logs');
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  const cls = kind === 'ok' ? 'log-ok' : kind === 'err' ? 'log-err' : kind === 'warn' ? 'log-warn' : '';
+  line.innerHTML = `<span class="log-ts">[${new Date().toLocaleTimeString()}]</span><span class="${cls}">${escapeHtml(msg)}</span>`;
+  el.appendChild(line);
+  if (el.children.length > 150) el.firstChild.remove();
+  el.scrollTop = el.scrollHeight;
+}
+
+function clearLogs() {
+  document.getElementById('logs').innerHTML = '';
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+function renderTable() {
+  const tbody = document.getElementById('jobRows');
+  const empty = document.getElementById('emptyState');
+  const list = [...rowsMap.values()].reverse().slice(0, 40);
+
+  if (!list.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'flex';
+  } else {
+    empty.style.display = 'none';
+    tbody.innerHTML = list.map(r => `
+      <tr>
+        <td><span class="badge b-${r.state}">${r.state.toUpperCase()}</span></td>
+        <td><strong>${escapeHtml(r.job.title || '')}</strong></td>
+        <td>${escapeHtml(r.job.Company?.displayName || r.job.Company?.name || '')}</td>
+        <td>${postedAgo(r.job.createdAt || r.job.updatedAt)}</td>
+        <td>${escapeHtml((r.job.type || '').replace(/_/g, ' '))}</td>
+        <td style="color:var(--muted)">${escapeHtml(r.note || '')}</td>
+      </tr>`).join('');
+  }
+
+  document.getElementById('stScan').textContent = stats.scanned;
+  document.getElementById('stApp').textContent = stats.applied;
+  document.getElementById('stIntro').textContent = stats.intros;
+  document.getElementById('stSkip').textContent = stats.skipped;
+  document.getElementById('stFail').textContent = stats.failed;
+}
+
+function togglePass() {
+  const inp = document.getElementById('accPass');
+  const icon = document.getElementById('eyeIcon');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  icon.innerHTML = show ? EYE_CLOSED_SVG : EYE_OPEN_SVG;
+}
+
+function syncIntroState() {
+  const enabled = document.getElementById('iEnabled').checked;
+  const msg = document.getElementById('iMsg');
+  msg.disabled = !enabled;
+  updateCharCount();
+}
+
+function updateCharCount() {
+  const len = document.getElementById('iMsg').value.length;
+  document.getElementById('introCharCount').textContent = `${len} chars`;
+}
+
+function markUnsaved() {
+  document.getElementById('unsavedBadge').classList.add('show');
+}
+
+function renderChips(key, boxId, inputId) {
+  const box = document.getElementById(boxId);
+  const input = document.getElementById(inputId);
+  box.querySelectorAll('.chip').forEach(c => c.remove());
+
+  chipState[key].forEach((kw, idx) => {
+    const chip = document.createElement('span');
+    chip.className = key === 'exc' ? 'chip chip-exc' : 'chip';
+    chip.innerHTML = `${escapeHtml(kw)}<button type="button" aria-label="Remove ${escapeHtml(kw)}">&times;</button>`;
+    chip.querySelector('button').addEventListener('click', (e) => {
+      e.stopPropagation();
+      chipState[key].splice(idx, 1);
+      renderChips(key, boxId, inputId);
+      markUnsaved();
+    });
+    box.insertBefore(chip, input);
+  });
+}
+
+function addChipsFromText(key, text, boxId, inputId) {
+  const parts = String(text).split(',').map(s => s.trim()).filter(Boolean);
+  if (!parts.length) return false;
+  let changed = false;
+  const existing = new Set(chipState[key].map(s => s.toLowerCase()));
+  for (const p of parts) {
+    if (!existing.has(p.toLowerCase())) {
+      chipState[key].push(p);
+      existing.add(p.toLowerCase());
+      changed = true;
+    }
+  }
+  if (changed) {
+    renderChips(key, boxId, inputId);
+    markUnsaved();
+  }
+  return changed;
+}
+
+function setupChipInput(key, boxId, inputId) {
+  const input = document.getElementById(inputId);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      addChipsFromText(key, input.value, boxId, inputId);
+      input.value = '';
+    } else if (e.key === 'Backspace' && !input.value && chipState[key].length) {
+      chipState[key].pop();
+      renderChips(key, boxId, inputId);
+      markUnsaved();
+    }
+  });
+  input.addEventListener('paste', (e) => {
+    const text = (e.clipboardData || window.clipboardData).getData('text');
+    if (text && text.includes(',')) {
+      e.preventDefault();
+      addChipsFromText(key, text, boxId, inputId);
+      input.value = '';
+    }
+  });
+  input.addEventListener('blur', () => {
+    if (input.value.trim()) {
+      addChipsFromText(key, input.value, boxId, inputId);
+      input.value = '';
+    }
+  });
+}
+
+async function init() {
+  const st = await window.glintsAPI.loadState();
+  currentCfg = st.config;
+
+  document.getElementById('accEmail').value = st.email || '';
+  if (st.email && st.hasPassword) {
+    setConnectionUI(true, st.email);
+  } else {
+    setConnectionUI(false);
+  }
+
+  setupChipInput('inc', 'fIncBox', 'fIncInput');
+  setupChipInput('exc', 'fExcBox', 'fExcInput');
+  applyConfigToUI(currentCfg);
+
+  document.getElementById('fSal').addEventListener('blur', (e) => { e.target.value = formatNumber(e.target.value); });
+  document.getElementById('iMsg').addEventListener('input', updateCharCount);
+  document.querySelectorAll('#tab-settings input:not(.chip-input), #tab-settings textarea').forEach(el => {
+    el.addEventListener('input', markUnsaved);
+    el.addEventListener('change', markUnsaved);
+  });
+
+  renderTable();
+}
+
+function applyConfigToUI(cfg) {
+  chipState.inc = [...(cfg.filters?.includeKeywords || [])];
+  chipState.exc = [...(cfg.filters?.excludeKeywords || [])];
+  renderChips('inc', 'fIncBox', 'fIncInput');
+  renderChips('exc', 'fExcBox', 'fExcInput');
+
+  const sal = Number(cfg.filters?.minSalary) || 0;
+  document.getElementById('fSal').value = sal > 0 ? formatNumber(sal) : '';
+
+  const expMin = Number(cfg.filters?.minYearsOfExperienceMin) || 0;
+  const expMax = Number(cfg.filters?.minYearsOfExperienceMax);
+  document.getElementById('fExpMin').value = expMin > 0 ? expMin : '';
+  document.getElementById('fExpMax').value = (Number.isFinite(expMax) && expMax < 99) ? expMax : '';
+
+  document.querySelectorAll('.jt').forEach(c => c.checked = (cfg.filters?.jobTypes || []).includes(c.value));
+  document.querySelectorAll('.wa').forEach(c => c.checked = (cfg.filters?.workArrangements || []).includes(c.value));
+
+  document.getElementById('lRun').value = cfg.limits?.maxAppliesPerRun ?? 20;
+  document.getElementById('lDay').value = cfg.limits?.maxAppliesPerDay ?? 50;
+  document.getElementById('lMinD').value = cfg.limits?.minDelaySeconds ?? 4;
+  document.getElementById('lMaxD').value = cfg.limits?.maxDelaySeconds ?? 12;
+
+  document.getElementById('iEnabled').checked = !!cfg.intro?.enabled;
+  document.getElementById('iMsg').value = cfg.intro?.message || '';
+  syncIntroState();
+}
+
+async function resetConfig() {
+  if (!confirm('Reset all filters, limits, and intro settings to clean defaults?')) return;
+  const res = await window.glintsAPI.resetConfig();
+  if (res.ok) {
+    currentCfg = res.config;
+    applyConfigToUI(currentCfg);
+    document.getElementById('unsavedBadge').classList.remove('show');
+    showToast('Settings reset to defaults', 'success');
+  }
+}
+
+function formatApiError(raw) {
+  const s = String(raw || 'Request failed');
+  const jsonStart = s.indexOf('{');
+  if (jsonStart >= 0) {
+    try {
+      const obj = JSON.parse(s.slice(jsonStart));
+      const inner = obj?.error?.error || obj?.error || obj;
+      const details = Array.isArray(inner?.details) && inner.details.length ? inner.details[0] : '';
+      const title = inner?.title || inner?.message || '';
+      const prefix = s.slice(0, jsonStart).trim().replace(/:$/, '');
+      const clean = details || title;
+      if (clean) return prefix ? `${prefix}: ${clean}` : clean;
+    } catch {}
+  }
+  return s.length > 140 ? s.slice(0, 137) + '...' : s;
+}
+
+async function saveConfig() {
+  const incInput = document.getElementById('fIncInput');
+  const excInput = document.getElementById('fExcInput');
+  if (incInput.value.trim()) { addChipsFromText('inc', incInput.value, 'fIncBox', 'fIncInput'); incInput.value = ''; }
+  if (excInput.value.trim()) { addChipsFromText('exc', excInput.value, 'fExcBox', 'fExcInput'); excInput.value = ''; }
+
+  const minExpRaw = document.getElementById('fExpMin').value.trim();
+  const maxExpRaw = document.getElementById('fExpMax').value.trim();
+  const minExp = minExpRaw === '' ? 0 : (Number(minExpRaw) || 0);
+  const maxExp = maxExpRaw === '' ? 99 : (Number(maxExpRaw) || 99);
+  if (minExp > maxExp) return showToast('Min Experience cannot exceed Max Experience.', 'error');
+
+  const minDelay = Number(document.getElementById('lMinD').value) || 1;
+  const maxDelay = Number(document.getElementById('lMaxD').value) || 1;
+  if (maxDelay < minDelay) return showToast('Max Delay must be greater than or equal to Min Delay.', 'error');
+
+  currentCfg.filters.includeKeywords = [...chipState.inc];
+  currentCfg.filters.excludeKeywords = [...chipState.exc];
+  currentCfg.filters.minSalary = parseFormattedNumber(document.getElementById('fSal').value);
+  currentCfg.filters.minYearsOfExperienceMin = minExp;
+  currentCfg.filters.minYearsOfExperienceMax = maxExp;
+  currentCfg.filters.jobTypes = [...document.querySelectorAll('.jt:checked')].map(c => c.value);
+  currentCfg.filters.workArrangements = [...document.querySelectorAll('.wa:checked')].map(c => c.value);
+
+  currentCfg.limits.maxAppliesPerRun = Number(document.getElementById('lRun').value) || 20;
+  currentCfg.limits.maxAppliesPerDay = Number(document.getElementById('lDay').value) || 50;
+  currentCfg.limits.minDelaySeconds = minDelay;
+  currentCfg.limits.maxDelaySeconds = maxDelay;
+  currentCfg.intro = {
+    enabled: document.getElementById('iEnabled').checked,
+    message: document.getElementById('iMsg').value.trim(),
+  };
+
+  await window.glintsAPI.saveConfig(currentCfg);
+  document.getElementById('unsavedBadge').classList.remove('show');
+  showToast('Settings saved successfully', 'success');
+}
+
+function setAccountBusy(busy) {
+  document.getElementById('btnSaveAcc').disabled = busy;
+  document.getElementById('btnTestAcc').disabled = busy;
+  document.getElementById('btnDisconnect').disabled = busy;
+}
+
+async function saveAccount() {
+  const email = document.getElementById('accEmail').value.trim();
+  const password = document.getElementById('accPass').value;
+  if (!email || !password) return showToast('Email and password are required.', 'error');
+  setAccountBusy(true);
+  try {
+    await window.glintsAPI.saveAccount({ email, password });
+    document.getElementById('accStatus').style.color = 'var(--muted)';
+    document.getElementById('accStatus').textContent = 'Connecting...';
+    await testLogin();
+  } finally {
+    setAccountBusy(false);
+  }
+}
+
+async function testLogin() {
+  const statusEl = document.getElementById('accStatus');
+  setAccountBusy(true);
+  statusEl.style.color = 'var(--muted)';
+  statusEl.textContent = 'Verifying session...';
+  try {
+    const res = await window.glintsAPI.testLogin();
+    document.getElementById('infoTested').textContent = new Date().toLocaleTimeString();
+
+    if (res.ok) {
+      statusEl.style.color = 'var(--sage)';
+      statusEl.textContent = `Connected as ${res.name} (${res.email})`;
+      setConnectionUI(true, res.email, res.count);
+      showToast('Account connected successfully', 'success');
+    } else {
+      statusEl.style.color = 'var(--terra)';
+      statusEl.textContent = `Connection failed: ${res.error}`;
+      setConnectionUI(false);
+      showToast('Login verification failed', 'error');
+    }
+  } finally {
+    setAccountBusy(false);
+  }
+}
+
+async function resetAccount() {
+  await window.glintsAPI.resetAccount();
+  document.getElementById('accEmail').value = '';
+  document.getElementById('accPass').value = '';
+  document.getElementById('accStatus').style.color = 'var(--muted)';
+  document.getElementById('accStatus').textContent = 'Account disconnected and local session cleared.';
+  document.getElementById('infoTested').textContent = 'Not tested yet';
+  setConnectionUI(false);
+  showToast('Account disconnected', 'success');
+}
+
+async function startBot() {
+  rowsMap.clear();
+  stats = { scanned: 0, applied: 0, intros: 0, skipped: 0, failed: 0 };
+  renderTable();
+  document.getElementById('btnStart').disabled = true;
+  document.getElementById('btnStop').disabled = false;
+  addLog('Starting Auto-Apply engine...', 'ok');
+  const res = await window.glintsAPI.startBot({ dryRun: document.getElementById('chkDry').checked });
+  if (!res.ok) {
+    addLog('Error: ' + res.error, 'err');
+    document.getElementById('btnStart').disabled = false;
+    document.getElementById('btnStop').disabled = true;
+  }
+}
+
+async function stopBot() {
+  await window.glintsAPI.stopBot();
+  addLog('Stopping bot gracefully...', 'warn');
+}
+
+window.glintsAPI.onEvent((e) => {
+  if (e.type === 'candidate') { stats.scanned++; rowsMap.set(e.job.id, { job: e.job, state: 'scanning', note: 'Scanning...' }); }
+  else if (e.type === 'skipped') { stats.skipped++; rowsMap.set(e.job.id, { job: e.job, state: 'skipped', note: e.reason }); }
+  else if (e.type === 'applying') { rowsMap.set(e.job.id, { job: e.job, state: 'applying', note: 'Submitting...' }); }
+  else if (e.type === 'applied') { stats.applied++; rowsMap.set(e.job.id, { job: e.job, state: 'applied', note: 'Submitted' }); addLog(`Applied: ${e.job.title}`, 'ok'); }
+  else if (e.type === 'apply-failed') { const msg = formatApiError(e.error); stats.failed++; rowsMap.set(e.job.id, { job: e.job, state: 'failed', note: msg }); addLog(`Failed: ${e.job.title} - ${msg}`, 'err'); }
+  else if (e.type === 'intro-sent') { stats.intros++; addLog(`Intro sent: ${e.job.title}`, 'ok'); }
+  else if (e.type === 'intro-failed') { addLog(`Intro failed: ${e.job.title} - ${formatApiError(e.error)}`, 'warn'); }
+  else if (e.type === 'limit-reached') { addLog(`Limit reached (${e.scope}=${e.count})`, 'warn'); }
+  else if (e.type === 'page') { addLog(`[${e.sourceLabel}] Page ${e.page} (${e.got} jobs)`); }
+  else if (e.type === 'log') { addLog(`${e.level.toUpperCase()}: ${e.message}`, e.level === 'error' ? 'err' : e.level === 'warn' ? 'warn' : ''); }
+  else if (e.type === 'finished') {
+    document.getElementById('btnStart').disabled = false;
+    document.getElementById('btnStop').disabled = true;
+    addLog('Run finished.');
+  }
+  else if (e.type === 'stopped') {
+    document.getElementById('btnStart').disabled = false;
+    document.getElementById('btnStop').disabled = true;
+  }
+  renderTable();
+});
+
+init();
+</script>
+</body>
+</html>

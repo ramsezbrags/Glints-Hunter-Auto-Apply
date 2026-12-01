@@ -1,0 +1,50 @@
+name: Release Glints-Hunter-Auto-Apply
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-artifacts
+          path: |
+            release/Glints-Hunter-Auto-Apply-Portable-Windows-x64.exe
+            release/Glints-Hunter-Auto-Apply-Setup-Windows-x64.exe
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: sudo apt-get update && sudo apt-get install -y rpm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run dist:linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-artifacts
+          path: |
+            release/Glints-Hunter-Auto-Apply-Linux-x64.AppImage
+            release/Glints-Hunter-Auto-Apply-Linux-x64.deb
+            release/Glints-Hunter-Auto-Apply-Linux-x64.rpm
+  publish:
+    needs: [build-windows, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts, merge-multiple: true }
+      - run: cp scripts/glints-hunter.ps1 scripts/install.sh artifacts/ && (cd artifacts && sha256sum * > SHA256SUMS.txt)
+      - uses: softprops/action-gh-release@v2
+        with: { files: 'artifacts/*', generate_release_notes: true }

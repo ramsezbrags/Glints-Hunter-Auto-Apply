@@ -1,0 +1,119 @@
+{
+    "name": "glints-hunter-auto-apply",
+    "version": "0.2.0",
+    "private": true,
+    "description": "Glints-Hunter-Auto-Apply: Desktop GUI & CLI auto-apply client for Glints.",
+    "type": "module",
+    "bin": {
+        "glints": "./dist/cli.js"
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.json",
+        "dev": "tsx src/cli.ts",
+        "start": "node dist/cli.js",
+        "tui": "tsx src/cli.ts dashboard",
+        "apply": "tsx src/cli.ts apply",
+        "cron": "tsx src/cli.ts cron",
+        "auto": "tsx src/cli.ts auto",
+        "keywords": "tsx src/cli.ts keywords",
+        "me": "tsx src/cli.ts me",
+        "feed": "tsx src/cli.ts feed",
+        "typecheck": "tsc --noEmit -p tsconfig.json",
+        "pm2:start": "pm2 start ecosystem.config.cjs",
+        "pm2:stop": "pm2 stop glints-auto",
+        "pm2:restart": "pm2 restart glints-auto",
+        "pm2:logs": "pm2 logs glints-auto",
+        "gui": "npm run build && electron .",
+        "dist:exe": "npm run build && electron-builder --win portable",
+        "dist:win": "npm run build && electron-builder --win portable nsis",
+        "dist:linux": "npm run build && electron-builder --linux AppImage deb rpm"
+    },
+    "engines": {
+        "node": ">=18.17"
+    },
+    "dependencies": {
+        "chalk": "^5.3.0",
+        "cli-table3": "^0.6.5",
+        "commander": "^12.1.0",
+        "dotenv": "^16.4.5",
+        "figlet": "^1.11.0",
+        "gradient-string": "^3.0.0",
+        "node-cron": "^3.0.3",
+        "ora": "^8.1.0"
+    },
+    "devDependencies": {
+        "@types/figlet": "^1.7.0",
+        "@types/gradient-string": "^1.1.6",
+        "@types/node": "^20.14.0",
+        "@types/node-cron": "^3.0.11",
+        "electron": "^45.5.0",
+        "electron-builder": "^26.18.0",
+        "tsx": "^4.19.0",
+        "typescript": "^5.5.4"
+    },
+    "main": "electron/main.js",
+    "build": {
+        "appId": "com.ramsezbrags.glintshunter",
+        "productName": "Glints-Hunter-Auto-Apply",
+        "asar": true,
+        "compression": "maximum",
+        "directories": {
+            "output": "release"
+        },
+        "files": [
+            "dist/**/*",
+            "electron/**/*",
+            "package.json",
+            "!**/.env*",
+            "!**/.glints/**",
+            "!**/config.json*",
+            "!**/src_backup/**",
+            "!**/*.bak",
+            "!**/logs/**"
+        ],
+        "win": {
+            "target": [
+                "portable",
+                "nsis"
+            ]
+        },
+        "portable": {
+            "artifactName": "Glints-Hunter-Auto-Apply-Portable-Windows-x64.exe"
+        },
+        "nsis": {
+            "oneClick": false,
+            "allowToChangeInstallationDirectory": true,
+            "perMachine": false,
+            "createDesktopShortcut": true,
+            "createStartMenuShortcut": true,
+            "artifactName": "Glints-Hunter-Auto-Apply-Setup-Windows-x64.exe"
+        },
+        "linux": {
+            "target": [
+                "AppImage",
+                "deb",
+                "rpm"
+            ],
+            "category": "Utility",
+            "artifactName": "Glints-Hunter-Auto-Apply-Linux-x64.${ext}",
+            "synopsis": "Glints-Hunter-Auto-Apply Desktop",
+            "maintainer": "Riyamasey1905 <ramsezbrags@users.noreply.github.com>"
+        }
+    },
+    "author": "Riyamasey1905 <ramsezbrags@users.noreply.github.com>",
+    "contributors": [
+        {
+            "name": "ReverserID",
+            "url": "https://github.com/ReverserID/Glints-Bot-Apply"
+        },
+        {
+            "name": "Riyamasey1905 (ramsezbrags)",
+            "url": "https://github.com/ramsezbrags/Glints-Hunter-Auto-Apply"
+        }
+    ],
+    "homepage": "https://github.com/ramsezbrags/Glints-Hunter-Auto-Apply#readme",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/ramsezbrags/Glints-Hunter-Auto-Apply.git"
+    }
+}
